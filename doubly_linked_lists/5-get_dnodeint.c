@@ -8,7 +8,7 @@ dlistint_t *get_dnodeint_at_index(dlistint_t *head, unsigned int index)
 
 	while (head != NULL)
 	{
-		if (i = index)
+		if (i == index)
 		{
 			return(head);
 		}
