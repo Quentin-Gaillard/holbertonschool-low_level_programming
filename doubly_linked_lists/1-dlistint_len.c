@@ -14,8 +14,8 @@ size_t dlistint_len(const dlistint_t *h)
 	count = 0;
 	while (h != NULL)
 	{
-		count ++;
+		count++;
 		h = h->next;
 	}
-	return(count);
+	return (count);
 }
