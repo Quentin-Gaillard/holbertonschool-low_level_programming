@@ -5,19 +5,40 @@
 session_t *session_create(const char *id, unsigned int uid, const unsigned char *data, size_t data_len)
 {
 	session_t *s;
+	/*si id est NULL ou data_len > 0 ou data = NULL, on refuse tout au lieu de planter le programme*/
+	if (!id || (data_len > 0 && !data))
+		return (NULL);
+
 
 	s = (session_t *)malloc(sizeof(*s));
-	if (!s)
-		return NULL;
 
-	s->id = (char *)id;
+	if (!s)
+		return (NULL);
+	/**
+	 * au lieu de pointer sur un le tampon temporaire, on lui achete sa mémoire avec malloc et on strcopy
+	 * +1 pour le \0
+	 */
+	s->id = malloc(strlen(id) + 1);
+	if (!s->id)
+	{
+		free(s);
+		return (NULL);
+	}
+	strcpy(s->id, id);
+
 
 	s->uid = uid;
 
 	if (data_len > 0) {
 		s->data = (unsigned char *)malloc(data_len);
-		if (!s->data) {
-			return NULL;
+		/**ici si le malloc échoue, on avait déja alloué s->id et s, donc on les libère
+		 * tous les deux, pour éviter une fuite mémoire
+		 */
+		if (!s->data)
+		{
+			free(s->id);
+			free(s);
+			return (NULL);
 		}
 		memcpy(s->data, data, data_len);
 		s->data_len = data_len;
