@@ -22,24 +22,39 @@ int store_add(store_t *st, session_t *s)
 {
 	node_t *n, *cur;
 
+	/* rejeter les entrées invalides et nettoyer s si il existe */
 	if (!st || !s || !s->id)
-		return 0;
+	{
+		if (s)
+			session_destroy(s);
+		return (0);
+	}
 
+	/* Vérifier si il y'a des ID de essions en double dans la liste */
 	cur = st->head;
-	while (cur) {
+	while (cur)
+	{
 		if (cur->sess && cur->sess->id && strcmp(cur->sess->id, s->id) == 0)
-			return 0;
+		{
+			session_destroy(s);
+			return (0);
+		}
+
 		cur = cur->next;
 	}
 
+	/* Alloue une nouveau noeud de lsite pour la session */
 	n = node_create(s);
-	if (!n) {
-		return 0;
+	if (!n)
+	{
+		session_destroy(s);
+		return (0);
 	}
 
+	/* insère le nouveau noaud en tete du magasin */
 	n->next = st->head;
 	st->head = n;
-	return 1;
+	return (1);
 }
 
 session_t *store_get(store_t *st, const char *id)
