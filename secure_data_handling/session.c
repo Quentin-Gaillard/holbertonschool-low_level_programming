@@ -9,7 +9,6 @@ session_t *session_create(const char *id, unsigned int uid, const unsigned char 
 	if (!id || (data_len > 0 && !data))
 		return (NULL);
 
-
 	s = (session_t *)malloc(sizeof(*s));
 
 	if (!s)
@@ -54,27 +53,36 @@ int session_set_data(session_t *s, const unsigned char *data, size_t data_len)
 {
 	unsigned char *tmp;
 
-	if (!s)
-		return 0;
+	/* si la longueur n'est pas 0, rejeter les sessions non valides ou les les donénes NULL */
+	if (!s || (data_len > 0 && !data))
+	{
+		return (0);
+	}
 
-	if (data_len == 0) {
+	/* libérer la mémoire et remettre la longueur a 0  */
+	if (data_len == 0)
+	{
 		free(s->data);
 		s->data = NULL;
 		s->data_len = 0;
-		return 1;
+		return (1);
 	}
 
+	/* Redimensionner dans tmp pour ne pas êrdre s->data en cas de d'échec de reallco */
 	tmp = (unsigned char *)realloc(s->data, data_len);
 	s->data = tmp;
 
-	if (!s->data) {
-		s->data_len = 0;
-		return 0;
+	if (!tmp)
+	{
+		return (0);
 	}
 
+	/* Succès de realloc, MaJ le pointer, copier les nouveaux octets et MAaJ la longueur */
+	s->data = tmp;
 	memcpy(s->data, data, data_len);
 	s->data_len = data_len;
-	return 1;
+
+	return (1);
 }
 
 void session_destroy(session_t *s)
