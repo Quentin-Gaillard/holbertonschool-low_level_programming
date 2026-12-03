@@ -77,14 +77,19 @@ int store_delete(store_t *st, const char *id, session_t **out)
 {
 	node_t *cur, *prev;
 
+	if (out)
+		*out = NULL;
+
 	if (!st || !id)
-		return 0;
+		return (0);
 
 	prev = NULL;
 	cur = st->head;
 
-	while (cur) {
-		if (cur->sess && cur->sess->id && strcmp(cur->sess->id, id) == 0) {
+	while (cur)
+	{
+		if (cur->sess && cur->sess->id && strcmp(cur->sess->id, id) == 0)
+		{
 			if (prev)
 				prev->next = cur->next;
 			else
@@ -92,16 +97,17 @@ int store_delete(store_t *st, const char *id, session_t **out)
 
 			if (out)
 				*out = cur->sess;
+			else
+				session_destroy(cur->sess);
 
-			session_destroy(cur->sess);
 			free(cur);
-			return 1;
+			return (1);
 		}
 		prev = cur;
 		cur = cur->next;
 	}
 
-	return 0;
+	return (0);
 }
 
 void store_destroy(store_t *st)
